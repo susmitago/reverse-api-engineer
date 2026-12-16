@@ -209,6 +209,8 @@ concise by default, and `--json` / `--json-stream` stdout remains machine-readab
 
 ## Development
 
+See the [contribution guide](CONTRIBUTING.md) and [changelog](CHANGELOG.md) before reporting regressions. Use synthetic examples and remove cookies, authorization headers and personal data from any shared captures.
+
 ```bash
 git clone https://github.com/kalil0321/reverse-api-engineer.git
 cd reverse-api-engineer
