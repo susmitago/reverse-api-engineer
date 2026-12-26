@@ -784,3 +784,48 @@ def test_a_long_line_of_partial_calls_and_headers_scans_in_linear_time(tmp_path:
     started = time.perf_counter()
     assert scan_output_dir(client) == []
     assert time.perf_counter() - started < 3
+
+
+def _random_part(length: int) -> str:
+    """Letters and digits standing for the random part of a token, new on every run."""
+    return "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(length))
+
+
+_PROVIDER_TOKENS = [
+    ("AWS access key", "ASIA" + _random_part(16)),
+    ("Slack token", "xapp-1-" + _random_part(24)),
+    ("Slack webhook", "https://hooks.slack.com/services/T" + _random_part(9) + "/B" + _random_part(9) + "/" + _random_part(24)),
+    ("Discord webhook", "https://discord.com/api/webhooks/" + "1" * 18 + "/" + _random_part(68)),
+    ("Telegram bot token", "123456789:AA" + _random_part(33)),
+    ("Telegram bot token", "https://api.telegram.org/bot123456789:AA" + _random_part(33) + "/getMe"),
+    ("Stripe key", "sk_live_" + _random_part(24)),
+    ("Stripe key", "rk_test_" + _random_part(24)),
+    ("GitLab token", "glpat-" + _random_part(20)),
+    ("npm token", "npm_" + _random_part(36)),
+]
+
+
+@pytest.mark.parametrize(("reason", "value"), _PROVIDER_TOKENS, ids=[f"{i}-{r}" for i, (r, _) in enumerate(_PROVIDER_TOKENS)])
+def test_a_provider_token_is_caught_whatever_it_is_assigned_to(tmp_path: Path, reason: str, value: str) -> None:
+    client = tmp_path / "api_client.py"
+    client.write_text(f'client = connect("{value}")\n', encoding="utf-8")
+    findings = scan_output_dir(client)
+    assert [(f.line, f.reason) for f in findings] == [(1, reason)]
+    assert value not in format_findings(findings)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        'url = f"https://hooks.slack.com/services/{team}/{channel}/{token}"',
+        'url = f"https://api.telegram.org/bot{token}/getMe"',
+        'docs = "https://discord.com/api/webhooks/<id>/<token>"',
+        'client = connect(f"sk_live_{suffix}")',
+        'started = "1700000000:AAPL"',
+        'package = "npm_config_registry"',
+    ],
+)
+def test_text_shaped_like_a_provider_token_is_not_a_finding(tmp_path: Path, line: str) -> None:
+    client = tmp_path / "api_client.py"
+    client.write_text(line + "\n", encoding="utf-8")
+    assert scan_output_dir(client) == []

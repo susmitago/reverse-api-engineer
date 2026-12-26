@@ -46,6 +46,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Antigravity SDK runs keep their history short and wait out Gemini's rate limits (429) and overloads (503), which ended free tier runs (#273).
 - `/settings` no longer saves a **chrome browser url** that is not an address, such as a prompt pasted there by mistake, and a run with one already saved says so without printing it.
 - Isolated runs keep a page's unnamed JSON scripts apart, such as its JSON-LD blocks, instead of showing the model only the last one (#276).
+- The secret scan also catches Stripe, GitLab, npm, Telegram bot and Slack app tokens, temporary AWS keys, and Slack and Discord webhook addresses, whatever they are assigned to.
 
 ## [0.19.0] - 2026-12-23
 

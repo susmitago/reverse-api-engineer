@@ -53,10 +53,19 @@ _JWT_RE = re.compile(
 # Token characters, and % for a token copied URL-encoded.
 _BEARER_RE = re.compile(rf"\bBearer\s{{1,16}}([A-Za-z0-9._~+/=%-]{{16,{_MAX_TOKEN}}})", re.IGNORECASE)
 _PREFIX_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("AWS access key", re.compile(r"\bAKIA[0-9A-Z]{16}\b")),
+    # AKIA is a user's long-term key, ASIA a session's temporary one.
+    ("AWS access key", re.compile(r"\bA[KS]IA[0-9A-Z]{16}\b")),
     ("GitHub token", re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,1024}\b")),
     ("GitHub token", re.compile(r"\bgithub_pat_[A-Za-z0-9_]{22,1024}\b")),
     ("Slack token", re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,1024}\b")),
+    ("Slack token", re.compile(r"\bxapp-[0-9]-[A-Za-z0-9-]{10,1024}\b")),
+    # Whoever holds a webhook's address can post to it: the path is the credential.
+    ("Slack webhook", re.compile(r"\bhooks\.slack\.com/(?:services|workflows|triggers)/[A-Za-z0-9_/-]{20,1024}")),
+    ("Discord webhook", re.compile(r"\bdiscord(?:app)?\.com/api/(?:v[0-9]{1,3}/)?webhooks/[0-9]{16,20}/[A-Za-z0-9_-]{40,1024}")),
+    ("Telegram bot token", re.compile(r"(?<![A-Za-z0-9])(?:bot)?[0-9]{8,12}:AA[A-Za-z0-9_-]{33}(?![A-Za-z0-9_-])")),
+    ("Stripe key", re.compile(r"\b[rs]k_(?:live|test)_[A-Za-z0-9]{16,1024}\b")),
+    ("GitLab token", re.compile(r"\bglpat-[A-Za-z0-9_.-]{20,1024}\b")),
+    ("npm token", re.compile(r"\bnpm_[A-Za-z0-9]{36}\b")),
     ("Google API key", re.compile(r"\bAIza[0-9A-Za-z_-]{30,1024}\b")),
     ("API key", re.compile(r"\bsk-(?:proj-|ant-)?[A-Za-z0-9_-]{20,1024}\b")),
 )
