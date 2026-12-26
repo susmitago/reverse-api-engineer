@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A failed run reports what it spent in `usage`, and its cost is in the history.
 
 ### Fixed
+- A list whose page ends in "1–40 of 1,234" is no longer called complete: totals with a thousands separator were read as 1.
 - The agent is told to keep your name, email address, company and project out of the requests it makes and the clients it writes.
 - Manual mode records every tab and popup, and goes on when the first tab is closed or when you leave a page before it has loaded.
 - The agent reports a site as blocked only after it has tried it in the browser too. It never ticks or solves a check meant for a person, and gives up sooner on a host that does not answer.
